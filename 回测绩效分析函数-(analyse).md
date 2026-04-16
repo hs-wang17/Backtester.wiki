@@ -314,4 +314,3 @@ relative_net_value.to_csv("excess_net_value.csv")
 calmar_ratio = abs_mean_ret / abs(abs_max_dd) if abs_max_dd != 0 else np.nan
 info["Calmar比率"] = calmar_ratio
 ```
-```
