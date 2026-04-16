@@ -40,4 +40,4 @@
 - [🎯 风控模型说明](Home#-风控模型说明)
 - [📈 绩效指标说明](Home#-绩效指标说明)
 - [🤝 贡献指南](CONTRIBUTING)
-- [📄 许可证](LICENSE)
+- [📄 许可证](https://github.com/hs-wang17/Backtester/blob/main/LICENSE)
