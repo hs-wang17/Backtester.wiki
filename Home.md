@@ -229,4 +229,4 @@ python run_optimization.py --scores_path /path/to/scores.csv --trade_support 5 -
 
 ## 📄 许可证
 
-本项目基于 [LICENSE](LICENSE) 开源许可证。
+本项目基于 [LICENSE](https://github.com/hs-wang17/Backtester/blob/main/LICENSE) 开源许可证。
