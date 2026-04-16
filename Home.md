@@ -223,7 +223,7 @@ python run_optimization.py --scores_path /path/to/scores.csv --trade_support 5 -
 
 ## 🤝 贡献指南
 
-欢迎提交 Issue 和 Pull Request！请参考 [CONTRIBUTING.md](CONTRIBUTING.md) 了解详细信息。
+欢迎提交 Issue 和 Pull Request！请参考 [CONTRIBUTING.md](https://github.com/hs-wang17/Backtester/blob/main/CONTRIBUTING.md) 了解详细信息。
 
 ---
 
