@@ -378,41 +378,7 @@ config.AFTERNOON_START = False
 
 ---
 
-## 八、与 `run_backtest_apm` 的关键区别
-
-```mermaid
-flowchart TD
-    subgraph APM[run_backtest_apm]
-        APM1[上午评分<br/>shift(1) 昨日数据]
-        APM2[上午交易<br/>成交价: VWAP_AM]
-        APM3[午间休市<br/>评分更新]
-        APM4[午盘评分<br/>NOON_SCORES_PATH]
-        APM5[午盘交易<br/>成交价: VWAP_PM]
-    end
-    
-    subgraph CONT[run_backtest_continuous]
-        CONT1[原始评分<br/>单一数据源]
-        CONT2[第一段交易<br/>成交价: VWAP_FIRST]
-        CONT3[连续交易<br/>无休市间隔]
-        CONT4[动态调整评分<br/>原评分 + 涨跌幅]
-        CONT5[第二段交易<br/>成交价: VWAP_SECOND]
-    end
-    
-    APM1 --> APM2 --> APM3 --> APM4 --> APM5
-    CONT1 --> CONT2 --> CONT3 --> CONT4 --> CONT5
-```
-
-| 对比维度 | `run_backtest_apm` | `run_backtest_continuous` |
-|----------|---------------------|---------------------------|
-| 时段间隔 | 有午间休市 | 连续（无间隔） |
-| 评分来源 | 两套独立评分 | 一套评分 + 动态调整 |
-| 调整逻辑 | 直接替换 | 基于涨跌幅修正 |
-| 适用频率 | 中频（日频调仓） | 高频（日内调仓） |
-| 数据要求 | 午盘独立评分 | 仅需原始评分 |
-
----
-
-## 九、输出文件
+## 八、输出文件
 
 ### 绘图模式输出
 
@@ -431,7 +397,7 @@ flowchart TD
 
 ---
 
-## 十、使用示例
+## 九、使用示例
 
 ### 基本用法
 
@@ -481,7 +447,7 @@ for segment in ["0_15", "15_30", "30_45"]:
 
 ---
 
-## 十一、注意事项
+## 十、注意事项
 
 ### 1. 数据要求
 - 必须有分段的成交价数据（如 `vwap_0_15.fea`、`vwap_15_30.fea`）
@@ -503,47 +469,3 @@ for segment in ["0_15", "15_30", "30_45"]:
 ### 5. 策略过拟合风险
 - 动态调整评分可能引入过拟合
 - 建议使用较长回测周期验证
-
----
-
-## 十二、扩展建议
-
-### 扩展为多段交易
-
-```python
-# 可扩展为 N 段连续交易
-NUM_SEGMENTS = 4
-SEGMENT_TIMES = [(0, 15), (15, 30), (30, 45), (45, 60)]
-
-for i in range(NUM_SEGMENTS):
-    # 加载第 i 段成交价
-    vwap_df = pd.read_feather(f"vwap_{SEGMENT_TIMES[i][0]}_{SEGMENT_TIMES[i][1]}.fea")
-    # 动态调整评分
-    adjusted_score = score + cumulative_return
-    # 执行交易
-    record_trade(...)
-```
-
-### 引入衰减因子
-
-```python
-# 近期涨跌幅权重更高
-decay_factor = 0.5
-adjusted_score = original_score + decay_factor * momentum
-```
-
-### 基于波动率调整
-
-```python
-# 高波动股票降低评分调整幅度
-volatility = calculate_volatility(stock)
-adjusted_score = original_score + momentum / (1 + volatility)
-```
-
-### 止损机制
-
-```python
-# 如果第一段跌幅超过阈值，第二段强制卖出
-if first_segment_return < -0.03:  # 跌幅超过3%
-    to_sell_s[code] = hold_volume  # 清仓
-```
