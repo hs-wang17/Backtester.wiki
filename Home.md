@@ -230,10 +230,3 @@ python run_optimization.py --scores_path /path/to/scores.csv --trade_support 5 -
 ## 📄 许可证
 
 本项目基于 [LICENSE](LICENSE) 开源许可证。
-
----
-
-## 📞 联系方式
-
-如有问题或建议，请通过 Issue 与我们联系。
-```
