@@ -34,20 +34,20 @@ def run_backtest():
 
 ```mermaid
 flowchart TD
-    subgraph A[1. 数据加载阶段]
+    subgraph A[1. 数据加载]
         A1[加载涨停价/跌停价/昨收/复权因子/收盘价]
         A2[加载 VWAP/TWAP 成交价]
         A3[加载多因子评分数据]
         A4[加载行业/市值/风格因子数据]
     end
 
-    subgraph B[2. 初始化阶段]
+    subgraph B[2. 初始化]
         B1[创建账户对象]
         B2[初始化交易记录字典]
         B3[对齐公共日期和股票池]
     end
 
-    subgraph C[3. 逐日循环阶段]
+    subgraph C[3. 逐日循环]
         C1[获取当日行情数据]
         C2[获取风控因子数据]
         C3[筛选可交易股票池]
@@ -57,7 +57,7 @@ flowchart TD
         C7{还有交易日？}
     end
 
-    subgraph D[4. 结果汇总阶段]
+    subgraph D[4. 结果汇总]
         D1[合并每日账户净值]
         D2[计算绩效指标]
         D3{PLOT模式？}
@@ -89,43 +89,6 @@ flowchart LR
         
         S1 --> S2 --> S3 --> S4 --> S5 --> S6
     end
-```
-
-### 策略信号生成流程
-
-```mermaid
-flowchart TD
-    subgraph 策略输入
-        P1[股票评分 td_score]
-        P2[持仓上限 stk_perm]
-        P3[行业暴露 td_citic]
-        P4[市值暴露 td_cmvg]
-        P5[风格暴露 style_fac]
-        P6[基准权重 zz_*]
-    end
-
-    subgraph 策略处理
-        subgraph solve策略
-            SOLVE1[构建优化目标函数]
-            SOLVE2[设置约束条件<br/>行业/市值/风格偏离]
-            SOLVE3[求解器优化]
-            SOLVE4[输出买卖信号]
-        end
-        
-        subgraph topn策略
-            TOPN1[按评分排序]
-            TOPN2[选取Top N股票]
-            TOPN3[等权或市值加权]
-            TOPN4[输出买卖信号]
-        end
-    end
-
-    P1 --> P2 --> P3 --> P4 --> P5 --> P6
-    
-    P1 --> 策略处理
-    
-    策略处理 --> SOLVE1 --> SOLVE2 --> SOLVE3 --> SOLVE4
-    策略处理 --> TOPN1 --> TOPN2 --> TOPN3 --> TOPN4
 ```
 
 ### 数据流图
@@ -174,83 +137,6 @@ flowchart LR
     ENG3 --> OUT2
     ENG3 --> OUT3
     ENG3 --> OUT4
-```
-
-### 配置参数决策树
-
-```mermaid
-flowchart TD
-    CONFIG[配置文件 config.py]
-    
-    CONFIG --> Q1{TRADE_SUPPORT?}
-    Q1 -->|5| F5[5因子模型<br/>行业+市值+3风格]
-    Q1 -->|7| F7[7因子模型<br/>行业+市值+5风格]
-    Q1 -->|other| FB[Barra多因子模型]
-    
-    CONFIG --> Q2{STRATEGY?}
-    Q2 -->|solve| S1[优化求解策略<br/>组合权重优化]
-    Q2 -->|topn| S2[TopN策略<br/>等权买入Top股票]
-    
-    CONFIG --> Q3{AFTERNOON_START?}
-    Q3 -->|True| T1[午盘交易模式]
-    Q3 -->|False| T2[全天交易模式]
-    
-    CONFIG --> Q4{TWAP_MODE?}
-    Q4 -->|True| W1[TWAP成交价<br/>时间加权平均]
-    Q4 -->|False| W2[VWAP成交价<br/>成交量加权平均]
-    
-    CONFIG --> Q5{PLOT?}
-    Q5 -->|True| P1[绘图模式<br/>输出CSV和图表]
-    Q5 -->|False| P2[优化模式<br/>输出JSON]
-    
-    F5 --> 策略执行
-    F7 --> 策略执行
-    FB --> 策略执行
-    
-    S1 --> 策略执行
-    S2 --> 策略执行
-    
-    T1 --> 策略执行
-    T2 --> 策略执行
-    
-    W1 --> 策略执行
-    W2 --> 策略执行
-    
-    P1 --> 结果输出
-    P2 --> 结果输出
-```
-
-### 账户状态更新流程
-
-```mermaid
-stateDiagram-v2
-    [*] --> 初始化: 创建账户
-    初始化 --> 开盘前: refresh_open
-    开盘前 --> 交易中: 获取信号
-    
-    交易中 --> 卖出执行: sell_stk
-    卖出执行 --> 买入执行: buy_stk
-    买入执行 --> 交易中: 更新持仓
-    
-    交易中 --> 收盘结算: close_today
-    收盘结算 --> 开盘前: 下一交易日
-    收盘结算 --> [*]: 回测结束
-
-    state 卖出执行 {
-        [*] --> 检查可卖数量
-        检查可卖数量 --> 计算交易费用
-        计算交易费用 --> 更新现金
-        更新现金 --> 减少持仓
-        减少持仓 --> [*]
-    }
-
-    state 买入执行 {
-        [*] --> 检查资金充足
-        检查资金充足 --> 检查涨停限制
-        检查涨停限制 --> 减少现金
-        减少现金 --> 增加持仓
-        增加持仓 --> [*]
-    }
 ```
 
 ---
